@@ -10,7 +10,13 @@ const mongoose = require('mongoose');
 /** @type {import('mongoose').Schema<NoteFields>} */
 const noteSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+
     title: {
       type: String,
       required: true,
@@ -21,9 +27,16 @@ const noteSchema = new mongoose.Schema(
         message: 'Title must be at most 100 characters',
       },
     },
-    content: { type: String, default: '' },
+
+    content: {
+      type: String,
+      default: '',
+    },
   },
-  { timestamps: true }
+
+  {
+    timestamps: true,
+  }
 );
 
 module.exports = mongoose.model('Note', noteSchema);

@@ -8,12 +8,12 @@ const createNoteSchema = z.object({
   content: content.default(''),
 });
 
-const updateNoteSchema = z
-  .object({ title, content })
-  .partial()
-  .refine((data) => Object.keys(data).length > 0, {
-    message: 'Provide at least one field to update',
-  });
+const updateNoteSchema = z.object({
+  title,
+  content,
+}).partial().refine((data) => Object.keys(data).length > 0, {
+  message: 'Provide at least one field to update',
+});
 
 const listQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),

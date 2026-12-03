@@ -6,7 +6,12 @@ export function AuthProvider({ children }) {
 
     const [user, setUser] = useState(() => {
         const savedUser = localStorage.getItem('user');
-        return savedUser ? JSON.parse(savedUser) : null;
+        try {
+            return savedUser ? JSON.parse(savedUser) : null;
+        } catch {
+            localStorage.removeItem('user');
+            return null;
+        }
     });
 
     const login = (newToken, newUser) => {

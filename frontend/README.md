@@ -23,7 +23,7 @@ This is the React frontend for the Notes App. It connects with the backend API t
 
 ## Requirements
 
-- Node.js 22 or newer
+- Node.js `^20.19.0 || ^22.13.0 || >=24`
 - npm
 - Backend server running at `http://localhost:5000`
 
@@ -77,8 +77,7 @@ src/
 ├── hooks/        # Custom React hooks
 ├── pages/        # Login, signup and dashboard pages
 ├── App.jsx       # Application routes
-├── App.css       # Application styles
-├── index.css     # Global styles
+├── index.css     # Global styles (imported in main.jsx)
 └── main.jsx      # Application entry point
 ```
 

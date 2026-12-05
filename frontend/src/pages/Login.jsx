@@ -34,7 +34,7 @@ function Login() {
     };
 
     return (
-        <div className="login-container">
+        <div className="auth-card">
             <h1>Login</h1>
             <p>Welcome back! Sign in to your account.</p>
 

@@ -34,7 +34,7 @@ function Signup() {
     };
 
     return (
-        <div className="signup-container">
+        <div className="auth-card">
             <h1>Create Account</h1>
             <p>Sign up to start managing your notes.</p>
 

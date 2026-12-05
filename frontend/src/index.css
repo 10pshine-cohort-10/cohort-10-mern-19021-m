@@ -170,6 +170,40 @@ input::placeholder {
   font-size: 0.9rem;
 }
 
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.navbar-actions span {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
 @media (max-width: 480px) {
   .auth-card {
     max-width: calc(100% - 32px);
@@ -179,6 +213,14 @@ input::placeholder {
 
   h1 {
     font-size: 1.5rem;
+  }
+
+  .navbar {
+    padding: 12px 16px;
+  }
+
+  .navbar-actions {
+    gap: 10px;
   }
 }
 

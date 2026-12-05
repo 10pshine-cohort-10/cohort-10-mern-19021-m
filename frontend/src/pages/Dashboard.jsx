@@ -1,21 +1,15 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import Navbar from '../components/Navbar';
 
 function Dashboard() {
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-
-    };
-
     return (
-        <div>
-            <h1>Dashboard</h1>
-            <p>Welcome, {user?.name}</p>
-            <button onClick={handleLogout}>Logout</button>
-        </div>
+        <>
+            <Navbar />
+
+            <main className="page">
+                <h1>Dashboard</h1>
+                <p>Welcome to Notes App</p>
+            </main>     
+        </>
     );
  }
  

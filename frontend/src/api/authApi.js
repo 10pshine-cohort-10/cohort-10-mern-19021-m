@@ -5,7 +5,9 @@ export const signup = async (userData) => {
     return response.data;
 };
 
-export const login = async (credentials) => {
-    const response = await client.post('/auth/login', credentials);
+export const login = async (credentials, signal) => {
+    const response = await client.post('/auth/login', credentials, {
+        signal,
+    });
     return response.data;
 };

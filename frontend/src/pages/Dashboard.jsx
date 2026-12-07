@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
-import { getNotes } from '../api/notesApi';
+import { getNotes, deleteNote } from '../api/notesApi';
 
 const LIMIT = 10;
 
@@ -12,6 +12,10 @@ function Dashboard() {
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [deletingId, setDeletingId] = useState(null);
+    const [deleteError, setDeleteError] = useState('');
+
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -63,7 +67,43 @@ function Dashboard() {
         loadNotes();
 
         return () => controller.abort();
-    }, [debouncedSearch, page]);
+    }, [debouncedSearch, page, reloadKey]);
+
+    const handleDelete = async (id) => {
+        if (!window.confirm('Delete this note?')) {
+            return;
+        }
+
+        setDeleteError('');
+        setDeletingId(id);
+
+        try {
+            await deleteNote(id);
+
+            if (notes.length === 1 && page > 1) {
+                setPage((p) => p - 1);
+            } else {
+                setReloadKey((key) => key + 1);
+            }
+        } catch (err) {
+            setDeleteError(
+                err.response?.data?.message ||
+                'Failed to delete note'
+            );
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
+    const handleSearchChange = (e) => {
+        setSearch(e.target.value);
+        setDeleteError('');
+    };
+
+    const handlePageChange = (newPage) => {
+        setDeleteError('');
+        setPage(newPage);
+    };
 
     return (
         <>
@@ -78,7 +118,7 @@ function Dashboard() {
                     <input
                         type="search"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={handleSearchChange}
                         placeholder="Search notes..."
                         aria-label="Search notes"
                     />
@@ -86,44 +126,75 @@ function Dashboard() {
                     {loading ? (
                         <p>Loading notes...</p>
                     ) : error ? (
-                        <p role="alert">{error}</p>
-                    ) : notes.length === 0 ? (
-                        <p>
-                            {debouncedSearch
-                                ? 'No notes found'
-                                : 'No notes yet'}
-                        </p>
-                    ) : (
                         <>
-                            <ul>
-                                {notes.map((note) => (
-                                    <li key={note._id}>
-                                        {note.title}
-                                    </li>
-                                ))}
-                            </ul>
+                            <p role="alert">{error}</p>
 
-                            <div>
-                                <button
-                                    type="button"
-                                    onClick={() => setPage((p) => p - 1)}
-                                    disabled={page === 1}
-                                >
-                                    Previous
-                                </button>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setReloadKey((key) => key + 1)
+                                }
+                            >
+                                Retry
+                            </button>
+                        </>
+                    ) : (           
+                        <>
+                            {deleteError && (
+                                <p role="alert">{deleteError}</p>
+                            )}
+                            
+                            {notes.length === 0 ? (
+                                <p>
+                                    {debouncedSearch
+                                        ? 'No notes found'
+                                        : 'No notes yet'}
+                                </p>
+                            ) : (
+                                <>
+                                    <ul>
+                                        {notes.map((note) => (
+                                            <li key={note._id}>
+                                                {note.title}{' '}
 
-                                <span>
-                                    Page {page} of {totalPages}
-                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleDelete(note._id)
+                                                    }
+                                                    disabled={deletingId !== null}
+                                                >
+                                                    {deletingId === note._id
+                                                        ? 'Deleting...'
+                                                        : 'Delete'}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
 
-                                <button
-                                    type="button"
-                                    onClick={() => setPage((p) => p + 1)}
-                                    disabled={page >= totalPages}
-                                >
-                                    Next
-                                </button>
-                            </div>
+                                    <div>
+                                        <button
+                                            type="button"
+                                            onClick={() => handlePageChange(page - 1)}
+                                            disabled={page === 1}
+                                        >
+                                            Previous
+                                        </button>
+
+                                        <span>
+                                            Page {page} of {totalPages}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handlePageChange(page + 1)}
+                                            disabled={page >= totalPages}
+                                        >
+                                            Next
+                                        </button>
+                                    </div>
+                                </>
+                           )}
                         </>
                     )}
                 </section>

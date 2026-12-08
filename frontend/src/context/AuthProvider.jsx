@@ -1,19 +1,42 @@
 import { useState } from 'react';
 import AuthContext from './authContext';
 
+const readStorage = (key) => {
+    try {
+        return localStorage.getItem(key);
+    } catch (error) {
+        console.error(`Failed to read ${key} from local storage:`, error);
+        return null;
+    }
+};
+
+const clearStorage = () => {
+    try {
+        localStorage.removeItem('token');
+    } catch (error) {
+        console.error('Failed to remove token from local storage:', error);
+    }
+
+    try {
+        localStorage.removeItem('user');
+    } catch (error) {
+        console.error('Failed to remove user from local storage:', error);
+    }
+};
+
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
-        const savedUser = localStorage.getItem('user');
+        const savedUser = readStorage('user');
         try {
             return savedUser ? JSON.parse(savedUser) : null;
-        } catch {
-            localStorage.removeItem('user');
-            localStorage.removeItem('token');
+        } catch (error) {
+            console.error('Failed to parse saved user:', error);
+            clearStorage();
             return null;
         }
     });
 
-    const [token, setToken] = useState(() => localStorage.getItem('token'));
+    const [token, setToken] = useState(() => readStorage('token'));
 
     const login = (newToken, newUser) => {
         localStorage.setItem('token', newToken);
@@ -23,8 +46,7 @@ export function AuthProvider({ children }) {
     };
 
     const logout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        clearStorage();
         setToken(null);
         setUser(null);
     };

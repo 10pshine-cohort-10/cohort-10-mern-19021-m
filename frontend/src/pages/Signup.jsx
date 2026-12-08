@@ -34,7 +34,7 @@ function Signup() {
     };
 
     return (
-        <div className="signup-container">
+        <div className="auth-card">
             <h1>Create Account</h1>
             <p>Sign up to start managing your notes.</p>
 
@@ -45,7 +45,10 @@ function Signup() {
                        id="name"
                        type="text"
                        value={name}
-                       onChange={(e) => setName(e.target.value)}
+                       onChange={(e) => {
+                        setName(e.target.value);
+                        setError('');
+                       }}
                        placeholder="Enter your name"
                        minLength={2}
                        maxLength={50}
@@ -60,7 +63,10 @@ function Signup() {
                        id="email"
                        type="email"
                        value={email}
-                       onChange={(e) => setEmail(e.target.value)}
+                       onChange={(e) => {
+                        setEmail(e.target.value);
+                        setError('');
+                       }}
                        placeholder="Enter your email"
                        autoComplete="email"
                        required
@@ -73,7 +79,10 @@ function Signup() {
                        id="password"
                        type="password"
                        value={password}
-                       onChange={(e) => setPassword(e.target.value)}
+                       onChange={(e) => {
+                        setPassword(e.target.value);
+                        setError('');
+                       }}
                        placeholder="Create a password"
                        minLength={8}
                        maxLength={72}

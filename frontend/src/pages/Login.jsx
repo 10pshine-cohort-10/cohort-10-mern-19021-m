@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login as loginUser } from '../api/authApi';
 import { useAuth } from '../hooks/useAuth';
@@ -10,31 +10,54 @@ function Login() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    const controllerRef = useRef(null);
+
     const { login } = useAuth();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        return () => {
+            controllerRef.current?.abort();
+            controllerRef.current = null;
+        };
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
+        const controller = new AbortController();
+        controllerRef.current = controller;
+
         try {
-            const data = await loginUser({ email, password });
+            const data = await loginUser(
+                { email, password },
+                controller.signal
+            );
 
             login(data.token, data.user);
             navigate('/', { replace: true });
         } catch (err) {
+            if (err.code === 'ERR_CANCELED') {
+                return;
+            }
+
             setError(
                 err.response?.data?.message ||
                 'Login failed. Please check your email and password.'
             );
         } finally {
-            setLoading(false);
+            if (controllerRef.current === controller) {
+                controllerRef.current = null;
+                setLoading(false);
+            }
+            
         }
     };
 
     return (
-        <div className="login-container">
+        <div className="auth-card">
             <h1>Login</h1>
             <p>Welcome back! Sign in to your account.</p>
 
@@ -45,7 +68,10 @@ function Login() {
                         id="email"
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                            setEmail(e.target.value);
+                            setError('');
+                        }}
                         placeholder="Enter your email"
                         required
                     />
@@ -57,7 +83,10 @@ function Login() {
                         id="password"
                         type="password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                            setPassword(e.target.value);
+                            setError('');
+                        }}
                         placeholder="Enter your password"
                         required
                     />

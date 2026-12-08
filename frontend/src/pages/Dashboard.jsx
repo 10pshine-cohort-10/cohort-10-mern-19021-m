@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
+import NoteCard from '../components/NoteCard';
 import { getNotes, deleteNote } from '../api/notesApi';
 
 const LIMIT = 10;
@@ -15,7 +16,6 @@ function Dashboard() {
     const [reloadKey, setReloadKey] = useState(0);
     const [deletingId, setDeletingId] = useState(null);
     const [deleteError, setDeleteError] = useState('');
-
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -110,11 +110,12 @@ function Dashboard() {
             <Navbar />
 
             <main className="page">
-                <h1>Dashboard</h1>
-                <p>Welcome to Notes App</p>
-                <section aria-label="Your notes">
-                    <h2>Your Notes</h2>
+                <header className="dashboard-header">
+                    <h1>My Notes</h1>
+                    <p>Welcome to Notes App</p>
+                </header>
 
+                <section aria-label="Your notes">
                     <input
                         type="search"
                         value={search}
@@ -151,28 +152,24 @@ function Dashboard() {
                                         : 'No notes yet'}
                                 </p>
                             ) : (
-                                <>
-                                    <ul>
+                                <>                 
+                                    <div className="notes-grid">
                                         {notes.map((note) => (
-                                            <li key={note._id}>
-                                                {note.title}{' '}
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDelete(note._id)
-                                                    }
-                                                    disabled={deletingId !== null}
-                                                >
-                                                    {deletingId === note._id
-                                                        ? 'Deleting...'
-                                                        : 'Delete'}
-                                                </button>
-                                            </li>
+                                            <NoteCard
+                                                key={note._id}
+                                                note={note}
+                                                onDelete={handleDelete}
+                                                deleting={
+                                                    deletingId === note._id
+                                                }
+                                                disabled={
+                                                    deletingId !== null
+                                                }
+                                            />
                                         ))}
-                                    </ul>
+                                    </div>
 
-                                    <div>
+                                    <div className="pagination">
                                         <button
                                             type="button"
                                             onClick={() => handlePageChange(page - 1)}

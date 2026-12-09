@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import NoteCard from '../components/NoteCard';
 import { getNotes, deleteNote } from '../api/notesApi';
+import { useAuth } from '../hooks/useAuth';
 
 const LIMIT = 10;
 
 function Dashboard() {
+    const { logout } = useAuth();
+
     const [notes, setNotes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -16,6 +19,7 @@ function Dashboard() {
     const [reloadKey, setReloadKey] = useState(0);
     const [deletingId, setDeletingId] = useState(null);
     const [deleteError, setDeleteError] = useState('');
+    const [sessionExpired, setSessionExpired] = useState(false);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -53,6 +57,11 @@ function Dashboard() {
                     return;
                 }
 
+                if (err.response?.status === 401) {
+                    setSessionExpired(true);
+                    return;
+                }
+
                 setError(
                     err.response?.data?.message ||
                     'Failed to load notes'
@@ -68,6 +77,12 @@ function Dashboard() {
 
         return () => controller.abort();
     }, [debouncedSearch, page, reloadKey]);
+
+    useEffect(() => {
+        if (sessionExpired) {
+            logout();
+        }
+    }, [sessionExpired, logout]);
 
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this note?')) {
@@ -86,6 +101,11 @@ function Dashboard() {
                 setReloadKey((key) => key + 1);
             }
         } catch (err) {
+            if (err.response?.status === 401) {
+                logout();
+                return;
+            }
+            
             setDeleteError(
                 err.response?.data?.message ||
                 'Failed to delete note'

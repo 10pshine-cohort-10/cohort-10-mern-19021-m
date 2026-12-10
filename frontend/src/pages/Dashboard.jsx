@@ -142,6 +142,7 @@ function Dashboard() {
                         onChange={handleSearchChange}
                         placeholder="Search notes..."
                         aria-label="Search notes"
+                        maxLength={100}
                     />
 
                     {loading ? (

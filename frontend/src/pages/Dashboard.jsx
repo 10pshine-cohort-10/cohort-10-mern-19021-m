@@ -37,6 +37,8 @@ function Dashboard() {
             setLoading(true);
             setError('');
 
+            let redirected = false;
+
             try {
                 const data = await getNotes(
                     {
@@ -46,6 +48,12 @@ function Dashboard() {
                     },
                     controller.signal
                 );
+
+                if (data.total > 0 && page > data.totalPages) {
+                    redirected = true;
+                    setPage(data.totalPages);
+                    return;
+                }
 
                 setNotes(data.items);
                 setTotalPages(data.totalPages);
@@ -67,7 +75,7 @@ function Dashboard() {
                     'Failed to load notes'
                 );
             } finally {
-                if (!controller.signal.aborted) {
+                if (!controller.signal.aborted && !redirected) {
                     setLoading(false);
                 }
             }
@@ -94,12 +102,7 @@ function Dashboard() {
 
         try {
             await deleteNote(id);
-
-            if (notes.length === 1 && page > 1) {
-                setPage((p) => p - 1);
-            } else {
-                setReloadKey((key) => key + 1);
-            }
+            setReloadKey((key) => key + 1);
         } catch (err) {
             if (err.response?.status === 401) {
                 logout();

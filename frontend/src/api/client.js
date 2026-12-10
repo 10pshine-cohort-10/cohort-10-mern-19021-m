@@ -5,7 +5,14 @@ const client = axios.create({
 });
 
 client.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
+    let token = null;
+
+    try{
+        token = localStorage.getItem('token');
+    } catch (error) {
+        console.error('Failed to read token from local storage:', error);
+    }
+
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }

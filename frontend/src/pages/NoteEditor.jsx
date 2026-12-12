@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import Navbar from '../components/Navbar';
@@ -11,6 +11,8 @@ function NoteEditor() {
     const isEdit = Boolean(id);
     const navigate = useNavigate();
     const { logout } = useAuth();
+
+    const isMountedRef = useRef(true);
 
     const [title, setTitle] = useState('');
     const [initialContent, setInitialContent] = useState('');
@@ -83,6 +85,14 @@ function NoteEditor() {
         }
     }, [sessionExpired, logout]);
 
+    useEffect(() => {
+        isMountedRef.current = true;
+
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
+
     const handleContentChange = (html) => {
         setContent(html);
         setIsDirty(true);
@@ -140,8 +150,16 @@ function NoteEditor() {
                 await createNote(noteData);
             }
 
+            if (!isMountedRef.current) {
+                return;
+            }
+
             navigate('/');
         } catch (err) {
+            if (!isMountedRef.current) {
+                return;
+            }
+
             if (err.response?.status === 401) {
                 logout();
                 setSaving(false);

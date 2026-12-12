@@ -9,7 +9,7 @@ export function htmlToText(html) {
     const safeHtml = DOMPurify.sanitize(html);
 
     const htmlWithSpaces = safeHtml.replace(
-        /<\/(?:p|h[1-6]|li)\s*>|<br\s*\/?>/gi,
+        /<\/(?:p|h[1-6]|li|div|blockquote|pre|ul|ol)\s*>|<br\s*\/?>/gi,
         '$& '
     );
 

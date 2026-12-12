@@ -13,8 +13,8 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/notes/new" element={<NoteEditor />} />
-          <Route path="/notes/:id" element={<NoteEditor />} />
+          <Route path="/notes/new" element={<NoteEditor key="new" />} />
+          <Route path="/notes/:id" element={<NoteEditor key="edit" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

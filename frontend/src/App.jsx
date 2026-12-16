@@ -1,8 +1,15 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
+import NoteEditor from './pages/NoteEditor';
 import ProtectedRoute from './components/ProtectedRoute';
+
+function NoteEditorRoute() {
+  const { id } = useParams();
+
+  return <NoteEditor key={id ?? 'new'} />;
+}
 
 function App() {
   return (
@@ -12,6 +19,8 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/notes/new" element={<NoteEditorRoute />} />
+          <Route path="/notes/:id" element={<NoteEditorRoute />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

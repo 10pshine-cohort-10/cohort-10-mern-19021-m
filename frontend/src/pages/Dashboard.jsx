@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import NoteCard from '../components/NoteCard';
 import { getNotes, deleteNote } from '../api/notesApi';
@@ -134,8 +135,14 @@ function Dashboard() {
 
             <main className="page">
                 <header className="dashboard-header">
-                    <h1>My Notes</h1>
-                    <p>Welcome to Notes App</p>
+                    <div>
+                        <h1>My Notes</h1>
+                        <p>Welcome to Notes App</p>
+                    </div>
+                    
+                    <Link to="/notes/new" className="new-note-link">
+                       New note
+                    </Link>
                 </header>
 
                 <section aria-label="Your notes">

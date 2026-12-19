@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import NoteCard from '../../components/NoteCard';
 
+const createdAt = new Date(2026, 0, 15, 12).toISOString();
+
 const note = {
     _id: 'n1',
     title: 'Shopping list',
     content: '<p>Milk</p><p>Eggs</p>',
-    createdAt: '2026-01-15T12:00:00.000Z',
+    createdAt,
 };
 
 const renderCard = (props = {}) => {
@@ -46,7 +48,7 @@ describe('NoteCard', () => {
 
         const date = screen.getByText('Jan 15, 2026');
 
-        expect(date).toHaveAttribute('datetime', note.createdAt);
+        expect(date).toHaveAttribute('datetime', createdAt);
     });
 
     it('renders an edit link with the correct href', () => {

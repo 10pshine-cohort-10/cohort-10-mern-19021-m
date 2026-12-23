@@ -37,7 +37,7 @@ function Login() {
             );
 
             login(data.token, data.user);
-            navigate('/', { replace: true });
+            void navigate('/', { replace: true });
         } catch (err) {
             if (err.code === 'ERR_CANCELED') {
                 return;

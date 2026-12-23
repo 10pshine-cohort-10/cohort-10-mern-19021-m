@@ -82,7 +82,7 @@ function Dashboard() {
             }
         };
 
-        loadNotes();
+        void loadNotes();
 
         return () => controller.abort();
     }, [debouncedSearch, page, reloadKey]);

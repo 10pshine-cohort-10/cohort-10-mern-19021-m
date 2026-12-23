@@ -71,7 +71,7 @@ cohort-10-mern-19021-m/
 
 Make sure the following tools are installed before running the project:
 
-- Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+. Node.js 21 and 23 are not supported.
+- Node.js 22.13+ (22.x) or 24+. Node.js 20, 21 and 23 are not supported.
 - npm
 - MongoDB
 
@@ -205,10 +205,23 @@ Before running the analysis, make sure you have:
 
 ### 3. Configure Environment Variables
 
-Set the SonarQube server URL and analysis token in your PowerShell session:
+Set the SonarQube server URL and analysis token in your PowerShell session.
+
+**For a local SonarQube server:**
 
 ```powershell
-$env:SONAR_HOST_URL = "http://<sonarqube-server>:9000"
+$env:SONAR_HOST_URL = "http://localhost:9000"
+```
+
+**For a remote SonarQube server:**
+
+```powershell
+$env:SONAR_HOST_URL = "https://<sonarqube-server>"
+```
+
+Set your analysis token:
+
+```powershell
 $env:SONAR_TOKEN = "<your-token>"
 ```
 

@@ -48,7 +48,7 @@ backend/
 ├── validators/
 │   ├── authValidator.js
 │   └── noteValidator.js
-├── test/
+├── test/                 # (added in PR #9)
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
@@ -57,7 +57,7 @@ backend/
 │   ├── validators/
 │   └── setup.js
 ├── .env.example
-├── .mocharc.json
+├── .mocharc.json         # (added in PR #9)
 ├── package.json
 ├── package-lock.json
 └── server.js
@@ -67,7 +67,7 @@ backend/
 
 Make sure the following are installed:
 
-- Node.js 22.18 or later (the same version is required for the frontend tests).
+- Node.js: see the Requirements section in the root README.
 - npm
 - MongoDB running locally or a MongoDB connection URI.
 
@@ -283,6 +283,8 @@ Validation rules:
 - Content is optional and defaults to an empty string.
 - Content must not exceed 100,000 characters.
 
+The complete JSON request body is limited to 102,400 bytes. Requests exceeding the body-size limit receive a `413` response before validation.
+
 The backend sanitizes note HTML before saving it.
 
 #### Get notes
@@ -381,6 +383,7 @@ Common HTTP status codes:
 | `401` | Missing or invalid authentication token, or invalid login credentials |
 | `404` | Requested note was not found |
 | `409` | Email is already registered |
+| `413` | Request body is too large (JSON body exceeds 102,400 bytes) |
 | `429` | Too many requests; the rate limit has been exceeded |
 | `500` | Internal server error |
 
@@ -424,6 +427,8 @@ The `authorization` and `cookie` headers are redacted to prevent sensitive infor
 
 The backend uses **Mocha**, **Chai**, and **Sinon** for automated testing, with **c8** for code coverage.
 
+**Note:** Backend tests, the `test:coverage` script, and c8 setup are added in PR #9. These commands are not available on this branch until PR #9 is merged or its changes are otherwise available.
+
 Test files are organized into subfolders matching the source folders and use the `*.test.js` naming convention. For example, `test/services/noteService.test.js`.
 
 The `.mocharc.json` configuration runs files matching `test/**/*.test.js` and loads `test/setup.js` before the tests execute.
@@ -442,7 +447,7 @@ Run tests with code coverage:
 npm run test:coverage
 ```
 
-The backend test suite contains 119 tests. The coverage command displays a text summary in the terminal.
+**Verified test results (PR #9 branch):** 119 tests. The coverage command displays a text summary in the terminal.
 
 To generate an LCOV coverage report for SonarQube, run:
 

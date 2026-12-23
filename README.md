@@ -71,9 +71,11 @@ cohort-10-mern-19021-m/
 
 Make sure the following tools are installed before running the project:
 
-- Node.js 22.18 or later
+- Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+. Node.js 21 and 23 are not supported.
 - npm
 - MongoDB
+
+**Note:** Node.js 22.18+ or 24.11+ is required to run the frontend tests.
 
 ## Getting Started
 
@@ -139,6 +141,8 @@ http://localhost:5173
 
 Run backend and frontend tests separately from their respective directories.
 
+**Note:** Backend testing and coverage require the changes from PR #9. Frontend testing and coverage require the changes from PR #10. These prerequisites must be merged or otherwise available in the respective branch before running the commands below.
+
 ### Backend Tests
 
 ```powershell
@@ -146,7 +150,7 @@ cd backend
 npm test
 ```
 
-**Current test results:** 119 tests.
+**Verified test results (PR #9 branch):** 119 tests.
 
 For more backend setup and testing details, see the [Backend README](backend/README.md).
 
@@ -157,7 +161,7 @@ cd frontend
 npm test
 ```
 
-**Current test results:** 90 tests across 13 test suites.
+**Verified test results (PR #10 branch):** 90 tests across 13 test suites.
 
 For more frontend setup and testing details, see the [Frontend README](frontend/README.md).
 
@@ -212,7 +216,11 @@ Replace the placeholders with your own SonarQube server URL and token.
 
 **Security note:** Never commit your SonarQube token, passwords, or other secrets to the repository. Keep tokens in environment variables and never put actual credentials in this README or `sonar-project.properties`.
 
+**Transport security note:** The HTTP URL is intended only for a local SonarQube server or a trusted local network. For remote SonarQube servers, use a verified HTTPS endpoint because the SonarQube token is transmitted with the request.
+
 ### 4. Generate Frontend Coverage
+
+**Prerequisite:** Requires the Jest test setup from PR #10.
 
 Open PowerShell in the project root and navigate to the frontend:
 
@@ -234,6 +242,8 @@ cd ..
 ```
 
 ### 5. Generate Backend Coverage
+
+**Prerequisite:** Requires the Mocha/Chai test setup from PR #9.
 
 Navigate to the backend directory:
 

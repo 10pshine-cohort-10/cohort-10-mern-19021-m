@@ -52,9 +52,11 @@ All other routes redirect to `/`.
 
 ## Requirements
 
-- Node.js `22.18.0` or later (required to run the tests with Babel 8)
+- Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+. Node.js 21 and 23 are not supported.
 - npm
 - Backend server running at `http://localhost:5000`
+
+**Note:** Node.js 22.18+ or 24.11+ is required to run the frontend tests.
 
 For backend setup instructions, see [`backend/README.md`](../backend/README.md).
 
@@ -96,8 +98,8 @@ Make sure the backend server is running before using the application.
 - `npm run build` - Creates the production build.
 - `npm run lint` - Runs ESLint to check the code.
 - `npm run preview` - Runs the production build locally.
-- `npm run test` - Runs frontend tests using Jest.
-- `npm run test:coverage` - Runs frontend tests and generates a coverage report in `frontend/coverage/`.
+
+The `test` and `test:coverage` scripts are added in PR #10.
 
 ## Folder Structure
 
@@ -115,7 +117,7 @@ src/
 ├── pages/           # Login, signup, dashboard and note editor pages
 ├── utils/           # Utility functions
 │   └── htmlToText.js
-├── __tests__/       # Frontend tests (api, components, context, pages, utils)
+├── __tests__/        # Frontend tests: api, components, context, pages, utils (added in PR #10)
 ├── App.jsx          # Application routes
 ├── index.css        # Global styles (imported in main.jsx)
 └── main.jsx         # Application entry point
@@ -124,6 +126,8 @@ src/
 ## Testing
 
 The frontend uses Jest and React Testing Library to test the API layer, components, authentication context, pages and utility functions.
+
+**Note:** Frontend testing, test scripts and coverage setup require the Jest test setup from PR #10. These changes must be merged or otherwise available in the current branch before running the commands below.
 
 The test suite includes:
 
@@ -140,7 +144,7 @@ To run the tests:
 
 The API requests are mocked in the tests, so a running backend server is not required to execute the frontend test suite.
 
-**Current test results:**
+**Verified test results (PR #10 branch):**
 
 - 13 test suites
 - 90 tests passed

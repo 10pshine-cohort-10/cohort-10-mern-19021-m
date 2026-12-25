@@ -9,6 +9,7 @@ const logger = require('../utils/logger');
  * @typedef {import('../validators/authValidator').SignupInput} SignupInput
  * @typedef {import('../validators/authValidator').LoginInput} LoginInput
  * @typedef {import('../validators/authValidator').UpdateProfileInput} UpdateProfileInput
+ * @typedef {import('../validators/authValidator').ChangePasswordInput} ChangePasswordInput
  * @typedef {{ _id: import('mongoose').Types.ObjectId, name: string, email: string }} UserDoc
  * @typedef {{ id: import('mongoose').Types.ObjectId, name: string, email: string }} PublicUser
  * @typedef {{ token: string, user: PublicUser }} AuthResult
@@ -99,4 +100,34 @@ exports.updateProfile = async (userId, { name }) => {
 
   logger.info({ userId }, 'Profile updated');
   return { user: publicUser(user) };
+};
+
+/**
+ * @param {string} userId
+ * @param {ChangePasswordInput} input
+ * @returns {Promise<{ message: string }>}
+ */
+exports.changePassword = async (userId, { currentPassword, newPassword }) => {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError(404, 'User not found');
+  }
+
+  const valid = await bcrypt.compare(currentPassword, user.password);
+
+  if (!valid) {
+    logger.warn({ userId }, 'Failed password change attempt');
+    throw new AppError(400, 'Current password is incorrect');
+  }
+
+  if (newPassword === currentPassword) {
+    throw new AppError(400, 'New password must be different from the current password');
+  }
+
+  user.password = await bcrypt.hash(newPassword, 10);
+  await user.save();
+
+  logger.info({ userId }, 'Password changed');
+  return { message: 'Password changed successfully' };
 };

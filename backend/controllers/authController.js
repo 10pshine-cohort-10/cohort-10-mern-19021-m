@@ -39,3 +39,13 @@ exports.updateMe = async (req, res, next) => {
     next(err);
   }
 };
+
+/** @type {import('express').RequestHandler} */
+exports.changePassword = async (req, res, next) => {
+  try {
+    const result = await authService.changePassword(req.userId, req.body);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};

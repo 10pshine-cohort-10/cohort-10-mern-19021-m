@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 function Navbar() {
@@ -15,7 +15,7 @@ function Navbar() {
             <span className="navbar-brand">Notes App</span>
 
             <div className="navbar-actions">
-                <span>{user?.name}</span>
+                <Link to="/profile">{user?.name}</Link>
 
                 <button type="button" onClick={handleLogout}>
                     Logout

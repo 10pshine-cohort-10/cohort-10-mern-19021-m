@@ -66,6 +66,9 @@ function Profile() {
         }
     }, [sessionExpired, logout]);
 
+    const hasChanges = profile && name.trim() !== profile.user.name;
+    const initial = profile?.user.name.trim().charAt(0).toUpperCase();
+
     const handleSaveName = async (e) => {
         e.preventDefault();
 
@@ -106,6 +109,16 @@ function Profile() {
         }
     };
 
+    const handleCancel = () => {
+        if (hasChanges && !window.confirm('Discard unsaved changes?')) {
+            return;
+        }
+
+        setName(profile.user.name);
+        setNameError('');
+        setNameSuccess('');
+    };
+
     const handleLogout = () => {
         logout();
         void navigate('/login');
@@ -115,11 +128,10 @@ function Profile() {
         <>
             <Navbar />
 
-            <main className="page">
-                <header>
-                    <h1>My Profile</h1>
-                    <Link to="/">Back to notes</Link>
-                </header>
+            <main className="page profile-page">
+                <Link to="/" className="back-link">Back to notes</Link>
+
+                <h1>My Profile</h1>
 
                 {loading ? (
                     <p>Loading profile...</p>
@@ -135,76 +147,91 @@ function Profile() {
                         </button>
                     </>
                 ) : profile ? (
-                    <section aria-label="Profile details">
-                        <div>
-                            <h2>Account Details</h2>
+                    <>
+                        <section className="profile-card profile-header">
+                            <div className="profile-avatar" aria-hidden="true">
+                                {initial}
+                            </div>
 
-                            <p>
-                                <strong>Name:</strong> {profile.user.name}
-                            </p>
+                            <div className="profile-summary">
+                                <h2>{profile.user.name}</h2>
+                                <p>{profile.user.email}</p>
+                            </div>
 
-                            <p>
-                                <strong>Email:</strong> {profile.user.email}
-                            </p>
+                            <div className="profile-stat">
+                                <strong>{profile.notesCount}</strong>
+                                <span>Notes</span>
+                            </div>
+                        </section>
 
-                            <p>
-                                <strong>Notes:</strong> {profile.notesCount}
-                            </p>
-                        </div>
+                        <section className="profile-card">
+                            <h2>Edit name</h2>
 
-                        <form onSubmit={handleSaveName}>
-                            <h2>Edit Name</h2>
+                            <form onSubmit={handleSaveName}>
+                                <div className="form-group">
+                                    <label htmlFor="profile-name">Name</label>
 
-                            <label htmlFor="profile-name">Name</label>
+                                    <input
+                                        id="profile-name"
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => {
+                                            setName(e.target.value);
+                                            setNameError('');
+                                            setNameSuccess('');
+                                        }}
+                                        minLength={2}
+                                        maxLength={50}
+                                        required
+                                    />
 
-                            <input
-                                id="profile-name"
-                                type="text"
-                                value={name}
-                                onChange={(e) => {
-                                    setName(e.target.value);
-                                    setNameError('');
-                                    setNameSuccess('');
-                                }}
-                                minLength={2}
-                                maxLength={50}
-                                required
-                            />
+                                    <small className="field-hint">
+                                        2–50 characters
+                                    </small>
+                                </div>
 
-                            {nameError && (
-                                <p className="error-message" role="alert">
-                                    {nameError}
-                                </p>
-                            )}
+                                {nameError && (
+                                    <p className="error-message" role="alert">
+                                        {nameError}
+                                    </p>
+                                )}
 
-                            {nameSuccess && (
-                                <p role="status">{nameSuccess}</p>
-                            )}
+                                {nameSuccess && (
+                                    <p className="success-message" role="status">
+                                        {nameSuccess}
+                                    </p>
+                                )}
 
-                            <button
-                                type="submit"
-                                disabled={savingName}
-                            >
-                                {savingName ? 'Saving...' : 'Save Changes'}
-                            </button>
+                                <div className="form-actions">
+                                    <button
+                                        type="button"
+                                        className="btn-secondary"
+                                        disabled={savingName}
+                                        onClick={handleCancel}
+                                    >
+                                        Cancel
+                                    </button>
 
+                                    <button
+                                        type="submit"
+                                        disabled={savingName || !hasChanges}
+                                    >
+                                        {savingName ? 'Saving...' : 'Save Changes'}
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <div className="profile-footer">
                             <button
                                 type="button"
-                                disabled={savingName}
-                                onClick={() => {
-                                    setName(profile.user.name);
-                                    setNameError('');
-                                    setNameSuccess('');
-                                }}
+                                className="btn-secondary"
+                                onClick={handleLogout}
                             >
-                                Cancel
+                                Logout
                             </button>
-                        </form>
-
-                        <button type="button" onClick={handleLogout}>
-                            Logout
-                        </button>
-                    </section>
+                        </div>
+                    </>
                 ) : null}
             </main>
         </>

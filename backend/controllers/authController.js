@@ -19,3 +19,13 @@ exports.login = async (req, res, next) => {
     next(err);
   }
 };
+
+/** @type {import('express').RequestHandler} */
+exports.getMe = async (req, res, next) => {
+  try {
+    const result = await authService.getProfile(req.userId);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};

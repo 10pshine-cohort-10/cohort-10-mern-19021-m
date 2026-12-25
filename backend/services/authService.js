@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Note = require('../models/Note');
 const AppError = require('../utils/AppError');
 const logger = require('../utils/logger');
 
@@ -62,4 +63,20 @@ exports.login = async ({ email, password }) => {
 
   logger.info({ userId: user._id }, 'User logged in');
   return { token: signToken(user), user: publicUser(user) };
+};
+
+/**
+ * @param {string} userId
+ * @returns {Promise<{ user: PublicUser, notesCount: number }>}
+ */
+exports.getProfile = async (userId) => {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError(404, 'User not found');
+  }
+
+  const notesCount = await Note.countDocuments({ user: userId });
+
+  return { user: publicUser(user), notesCount };
 };

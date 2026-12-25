@@ -8,6 +8,7 @@ const logger = require('../utils/logger');
 /**
  * @typedef {import('../validators/authValidator').SignupInput} SignupInput
  * @typedef {import('../validators/authValidator').LoginInput} LoginInput
+ * @typedef {import('../validators/authValidator').UpdateProfileInput} UpdateProfileInput
  * @typedef {{ _id: import('mongoose').Types.ObjectId, name: string, email: string }} UserDoc
  * @typedef {{ id: import('mongoose').Types.ObjectId, name: string, email: string }} PublicUser
  * @typedef {{ token: string, user: PublicUser }} AuthResult
@@ -79,4 +80,23 @@ exports.getProfile = async (userId) => {
   const notesCount = await Note.countDocuments({ user: userId });
 
   return { user: publicUser(user), notesCount };
+};
+
+/**
+ * @param {string} userId
+ * @param {UpdateProfileInput} input
+ * @returns {Promise<{ user: PublicUser }>}
+ */
+exports.updateProfile = async (userId, { name }) => {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError(404, 'User not found');
+  }
+
+  user.name = name;
+  await user.save();
+
+  logger.info({ userId }, 'Profile updated');
+  return { user: publicUser(user) };
 };

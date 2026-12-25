@@ -29,3 +29,13 @@ exports.getMe = async (req, res, next) => {
     next(err);
   }
 };
+
+/** @type {import('express').RequestHandler} */
+exports.updateMe = async (req, res, next) => {
+  try {
+    const result = await authService.updateProfile(req.userId, req.body);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};

@@ -1,9 +1,10 @@
 const { z } = require('zod');
 
 const emailField = z.string().trim().toLowerCase().max(254).pipe(z.email());
+const nameField = z.string().trim().min(2).max(50);
 
 const signupSchema = z.object({
-  name: z.string().trim().min(2).max(50),
+  name: nameField,
   email: emailField,
   password: z
     .string()
@@ -19,7 +20,12 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const updateProfileSchema = z.object({
+  name: nameField,
+});
+
 /** @typedef {import('zod').infer<typeof signupSchema>} SignupInput */
 /** @typedef {import('zod').infer<typeof loginSchema>} LoginInput */
+/** @typedef {import('zod').infer<typeof updateProfileSchema>} UpdateProfileInput */
 
-module.exports = { signupSchema, loginSchema };
+module.exports = { signupSchema, loginSchema, updateProfileSchema };

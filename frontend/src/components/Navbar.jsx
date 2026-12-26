@@ -15,7 +15,7 @@ function Navbar() {
             <span className="navbar-brand">Notes App</span>
 
             <div className="navbar-actions">
-                <Link to="/profile">{user?.name}</Link>
+                <Link to="/profile" className="navbar-user">{user?.name}</Link>
 
                 <button type="button" onClick={handleLogout}>
                     Logout

@@ -75,9 +75,10 @@ function Profile() {
     }, [sessionExpired, logout]);
 
     const hasChanges = profile && name.trim() !== profile.user.name;
-    const initial = profile?.user.name.trim().charAt(0).toUpperCase();
+    const initial = profile ? Array.from(profile.user.name.trim())[0]?.toUpperCase() : '';
 
-    const lengthOk = newPassword.length >= 8 && newPassword.length <= 72;
+    const passwordBytes = new TextEncoder().encode(newPassword).length;
+    const lengthOk = newPassword.length >= 8 && passwordBytes <= 72;
     const differsFromCurrent = newPassword.length > 0 && newPassword !== currentPassword;
     const matches = confirmPassword.length > 0 && newPassword === confirmPassword;
     const canSubmit = currentPassword.length > 0 && lengthOk && differsFromCurrent && matches;
@@ -228,6 +229,7 @@ function Profile() {
                                         minLength={2}
                                         maxLength={50}
                                         required
+                                        disabled={savingName}
                                     />
 
                                     <small className="field-hint">
@@ -287,6 +289,7 @@ function Profile() {
                                             setPasswordSuccess('');
                                         }}
                                         required
+                                        disabled={savingPassword}
                                     />
                                 </div>
 
@@ -308,6 +311,7 @@ function Profile() {
                                         minLength={8}
                                         maxLength={72}
                                         required
+                                        disabled={savingPassword}
                                     />
                                 </div>
 
@@ -328,12 +332,13 @@ function Profile() {
                                         }}
                                         maxLength={72}
                                         required
+                                        disabled={savingPassword}
                                     />
                                 </div>
 
                                 <ul className="password-rules">
                                     <li className={lengthOk ? 'is-met' : ''}>
-                                        {lengthOk ? '✓' : '○'} 8–72 characters
+                                        {lengthOk ? '✓' : '○'} 8–72 characters (max 72 bytes)
                                     </li>
 
                                     <li className={differsFromCurrent ? 'is-met' : ''}>

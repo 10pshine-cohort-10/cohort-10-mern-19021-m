@@ -614,6 +614,15 @@ input::placeholder {
   margin: 0;
 }
 
+.navbar-user {
+  display: inline-block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 @media (max-width: 640px) {
     .note-card {
         min-height: 170px;

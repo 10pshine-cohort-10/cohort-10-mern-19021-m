@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import { getProfile, updateProfile } from '../api/authApi';
+import { getProfile, updateProfile, changePassword } from '../api/authApi';
 import { useAuth } from '../hooks/useAuth';
 
 function Profile() {
@@ -18,6 +18,14 @@ function Profile() {
     const [savingName, setSavingName] = useState(false);
     const [nameError, setNameError] = useState('');
     const [nameSuccess, setNameSuccess] = useState('');
+
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showPasswords, setShowPasswords] = useState(false);
+    const [savingPassword, setSavingPassword] = useState(false);
+    const [passwordError, setPasswordError] = useState('');
+    const [passwordSuccess, setPasswordSuccess] = useState('');
 
     useEffect(() => {
         const controller = new AbortController();
@@ -69,6 +77,11 @@ function Profile() {
     const hasChanges = profile && name.trim() !== profile.user.name;
     const initial = profile?.user.name.trim().charAt(0).toUpperCase();
 
+    const lengthOk = newPassword.length >= 8 && newPassword.length <= 72;
+    const differsFromCurrent = newPassword.length > 0 && newPassword !== currentPassword;
+    const matches = confirmPassword.length > 0 && newPassword === confirmPassword;
+    const canSubmit = currentPassword.length > 0 && lengthOk && differsFromCurrent && matches;
+
     const handleSaveName = async (e) => {
         e.preventDefault();
 
@@ -117,6 +130,38 @@ function Profile() {
         setName(profile.user.name);
         setNameError('');
         setNameSuccess('');
+    };
+
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+
+        if (!canSubmit) return;
+
+        setPasswordError('');
+        setPasswordSuccess('');
+        setSavingPassword(true);
+
+        try {
+            await changePassword({ currentPassword, newPassword });
+
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setShowPasswords(false);
+            setPasswordSuccess('Password changed successfully');
+        } catch (err) {
+            if (err.response?.status === 401) {
+                logout();
+                return;
+            }
+
+            setPasswordError(
+                err.response?.data?.message ||
+                'Failed to change password'
+            );
+        } finally {
+            setSavingPassword(false);
+        }
     };
 
     const handleLogout = () => {
@@ -217,6 +262,116 @@ function Profile() {
                                         disabled={savingName || !hasChanges}
                                     >
                                         {savingName ? 'Saving...' : 'Save Changes'}
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section className="profile-card">
+                            <h2>Change password</h2>
+
+                            <form onSubmit={handleChangePassword}>
+                                <div className="form-group">
+                                    <label htmlFor="current-password">
+                                        Current password
+                                    </label>
+
+                                    <input
+                                        id="current-password"
+                                        type={showPasswords ? 'text' : 'password'}
+                                        autoComplete="current-password"
+                                        value={currentPassword}
+                                        onChange={(e) => {
+                                            setCurrentPassword(e.target.value);
+                                            setPasswordError('');
+                                            setPasswordSuccess('');
+                                        }}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="new-password">
+                                        New password
+                                    </label>
+
+                                    <input
+                                        id="new-password"
+                                        type={showPasswords ? 'text' : 'password'}
+                                        autoComplete="new-password"
+                                        value={newPassword}
+                                        onChange={(e) => {
+                                            setNewPassword(e.target.value);
+                                            setPasswordError('');
+                                            setPasswordSuccess('');
+                                        }}
+                                        minLength={8}
+                                        maxLength={72}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="confirm-password">
+                                        Confirm new password
+                                    </label>
+
+                                    <input
+                                        id="confirm-password"
+                                        type={showPasswords ? 'text' : 'password'}
+                                        autoComplete="new-password"
+                                        value={confirmPassword}
+                                        onChange={(e) => {
+                                            setConfirmPassword(e.target.value);
+                                            setPasswordError('');
+                                            setPasswordSuccess('');
+                                        }}
+                                        maxLength={72}
+                                        required
+                                    />
+                                </div>
+
+                                <ul className="password-rules">
+                                    <li className={lengthOk ? 'is-met' : ''}>
+                                        {lengthOk ? '✓' : '○'} 8–72 characters
+                                    </li>
+
+                                    <li className={differsFromCurrent ? 'is-met' : ''}>
+                                        {differsFromCurrent ? '✓' : '○'} Different from current password
+                                    </li>
+
+                                    <li className={matches ? 'is-met' : ''}>
+                                        {matches ? '✓' : '○'} Passwords match
+                                    </li>
+                                </ul>
+
+                                <label className="checkbox-row">
+                                    <input
+                                        type="checkbox"
+                                        checked={showPasswords}
+                                        onChange={(e) => setShowPasswords(e.target.checked)}
+                                    />
+                                    Show passwords
+                                </label>
+
+                                {passwordError && (
+                                    <p className="error-message" role="alert">
+                                        {passwordError}
+                                    </p>
+                                )}
+
+                                {passwordSuccess && (
+                                    <p className="success-message" role="status">
+                                        {passwordSuccess}
+                                    </p>
+                                )}
+
+                                <div className="form-actions">
+                                    <button
+                                        type="submit"
+                                        disabled={savingPassword || !canSubmit}
+                                    >
+                                        {savingPassword ? 'Updating...' : 'Update password'}
                                     </button>
                                 </div>
                             </form>

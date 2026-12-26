@@ -585,6 +585,35 @@ input::placeholder {
   margin-top: 24px;
 }
 
+.password-rules {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.password-rules li {
+  margin-bottom: 4px;
+}
+
+.password-rules li.is-met {
+  color: var(--color-success);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.checkbox-row input {
+  width: auto;
+  margin: 0;
+}
+
 @media (max-width: 640px) {
     .note-card {
         min-height: 170px;

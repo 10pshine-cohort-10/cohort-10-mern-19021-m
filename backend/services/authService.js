@@ -125,8 +125,16 @@ exports.changePassword = async (userId, { currentPassword, newPassword }) => {
     throw new AppError(400, 'New password must be different from the current password');
   }
 
-  user.password = await bcrypt.hash(newPassword, 10);
-  await user.save();
+  const hashed = await bcrypt.hash(newPassword, 10);
+
+  const result = await User.updateOne(
+    { _id: userId, password: user.password },
+    { $set: { password: hashed } }
+  );
+
+  if (result.matchedCount === 0) {
+    throw new AppError(409, 'Password was changed concurrently, please retry');
+  }
 
   logger.info({ userId }, 'Password changed');
   return { message: 'Password changed successfully' };

@@ -51,8 +51,18 @@ export function AuthProvider({ children }) {
         setUser(null);
     };
 
+    const updateUser = (newUser) => {
+        try {
+            localStorage.setItem('user', JSON.stringify(newUser));
+        } catch (error) {
+            console.error('Failed to update user in local storage:', error);
+        }
+
+        setUser(newUser);
+    };
+
     return (
-        <AuthContext.Provider value={{ user, token, login, logout }}>
+        <AuthContext.Provider value={{ user, token, login, logout, updateUser }}>
             {children}
         </AuthContext.Provider>
     );

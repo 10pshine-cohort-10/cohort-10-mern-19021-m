@@ -74,7 +74,7 @@ function NoteEditor() {
             }
         };
 
-        loadNote();
+        void loadNote();
 
         return () => controller.abort();
     }, [id, isEdit, reloadKey]);
@@ -106,7 +106,7 @@ function NoteEditor() {
             return;
         }
 
-        navigate('/');
+        void navigate('/');
     };
 
     useEffect(() => {
@@ -154,7 +154,7 @@ function NoteEditor() {
                 return;
             }
 
-            navigate('/');
+            void navigate('/');
         } catch (err) {
             if (!isMountedRef.current) {
                 return;

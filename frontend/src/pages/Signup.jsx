@@ -22,7 +22,7 @@ function Signup() {
             const data = await signupUser({ name, email, password });
 
             login(data.token, data.user);
-            navigate('/', { replace: true });
+            void navigate('/', { replace: true });
         } catch (err) {
             setError(
                 err.response?.data?.message ||

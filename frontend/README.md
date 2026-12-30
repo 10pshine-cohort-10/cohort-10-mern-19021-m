@@ -35,6 +35,7 @@ This is the React frontend for the Notes App. It connects with the backend API t
 - HTML content sanitization using DOMPurify
 - Plain text previews for rich text notes
 - Unsaved changes confirmation when cancelling note editing
+- User profile page to view account details, update name and change password
 - Loading and error states for API requests
 - Responsive application layout
 
@@ -47,6 +48,7 @@ This is the React frontend for the Notes App. It connects with the backend API t
 | `/` | Protected | Dashboard and notes list |
 | `/notes/new` | Protected | Create a new note |
 | `/notes/:id` | Protected | Edit an existing note |
+| `/profile` | Protected | User profile: view account details, update name, change password, log out |
 
 All other routes redirect to `/`.
 
@@ -98,8 +100,8 @@ Make sure the backend server is running before using the application.
 - `npm run build` - Creates the production build.
 - `npm run lint` - Runs ESLint to check the code.
 - `npm run preview` - Runs the production build locally.
-
-The `test` and `test:coverage` scripts are added in PR #10.
+- `npm run test` - Runs the frontend test suite.
+- `npm run test:coverage` - Runs tests and generates a coverage report.
 
 ## Folder Structure
 
@@ -114,10 +116,11 @@ src/
 │   └── RichTextEditor.jsx
 ├── context/         # Authentication context and provider
 ├── hooks/           # Custom React hooks
-├── pages/           # Login, signup, dashboard and note editor pages
+├── pages/           # Login, signup, dashboard, profile and note editor pages
+│   └── Profile.jsx
 ├── utils/           # Utility functions
 │   └── htmlToText.js
-├── __tests__/        # Frontend tests: api, components, context, pages, utils (added in PR #10)
+├── __tests__/       # Frontend tests: api, components, context, pages, utils
 ├── App.jsx          # Application routes
 ├── index.css        # Global styles (imported in main.jsx)
 └── main.jsx         # Application entry point
@@ -126,8 +129,6 @@ src/
 ## Testing
 
 The frontend uses Jest and React Testing Library to test the API layer, components, authentication context, pages and utility functions.
-
-**Note:** Frontend testing, test scripts and coverage setup require the Jest test setup from PR #10. These changes must be merged or otherwise available in the current branch before running the commands below.
 
 The test suite includes:
 
@@ -144,7 +145,7 @@ To run the tests:
 
 The API requests are mocked in the tests, so a running backend server is not required to execute the frontend test suite.
 
-**Verified test results (PR #10 branch):**
+**Verified test results:**
 
 - 13 test suites
 - 90 tests passed

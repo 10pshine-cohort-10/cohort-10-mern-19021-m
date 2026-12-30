@@ -48,7 +48,7 @@ backend/
 ├── validators/
 │   ├── authValidator.js
 │   └── noteValidator.js
-├── test/                 # (added in PR #9)
+├── test/                 
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
@@ -57,7 +57,7 @@ backend/
 │   ├── validators/
 │   └── setup.js
 ├── .env.example
-├── .mocharc.json         # (added in PR #9)
+├── .mocharc.json         
 ├── package.json
 ├── package-lock.json
 └── server.js
@@ -162,12 +162,15 @@ http://localhost:5000/api
 
 ### Authentication
 
-Authentication endpoints do not require a token.
+Sign up and log in do not require a token. The profile endpoints (`/auth/me` and `/auth/me/password`) require authentication.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `POST` | `/auth/signup` | Register a new user |
 | `POST` | `/auth/login` | Log in an existing user |
+| `GET` | `/auth/me` | Get the authenticated user's profile |
+| `PATCH` | `/auth/me` | Update the authenticated user's name |
+| `PATCH` | `/auth/me/password` | Change the authenticated user's password |
 
 #### Sign up
 
@@ -237,6 +240,101 @@ Successful response:
 ```
 
 Invalid login credentials return `401 Unauthorized`.
+
+#### Get profile
+
+This endpoint requires authentication.
+
+```http
+GET /api/auth/me
+Authorization: Bearer <token>
+```
+
+No request body is required.
+
+Successful response:
+
+```json
+{
+  "user": {
+    "id": "user_id",
+    "name": "Abdul Maalik",
+    "email": "user@example.com"
+  },
+  "notesCount": 3
+}
+```
+
+Errors: `401 Unauthorized` (missing or invalid token), `404 Not Found` (user not found).
+
+#### Update profile
+
+This endpoint requires authentication.
+
+```http
+PATCH /api/auth/me
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "name": "New Name"
+}
+```
+
+The name is trimmed and must contain between 2 and 50 characters after trimming.
+
+Successful response:
+
+```json
+{
+  "user": {
+    "id": "user_id",
+    "name": "New Name",
+    "email": "user@example.com"
+  }
+}
+```
+
+Errors: `400 Bad Request` (name validation failed), `401 Unauthorized` (missing or invalid token), `404 Not Found` (user not found).
+
+#### Change password
+
+This endpoint requires authentication.
+
+```http
+PATCH /api/auth/me/password
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "currentPassword": "oldPassword123",
+  "newPassword": "newPassword456"
+}
+```
+
+Validation rules:
+
+- The current password must be correct.
+- The new password must be different from the current password.
+- The new password must contain between 8 and 72 characters and must not exceed 72 UTF-8 bytes.
+
+Successful response:
+
+```json
+{
+  "message": "Password changed successfully"
+}
+```
+
+Errors: `400 Bad Request` (incorrect current password, new password is the same as the current password, or validation failed), `401 Unauthorized` (missing or invalid token), `404 Not Found` (user not found), `409 Conflict` (the password was changed by another request during the update; retry the request).
 
 ### Notes
 
@@ -381,8 +479,8 @@ Common HTTP status codes:
 | --- | --- |
 | `400` | Invalid request data, malformed JSON, or invalid note ID |
 | `401` | Missing or invalid authentication token, or invalid login credentials |
-| `404` | Requested note was not found |
-| `409` | Email is already registered |
+| `404` | Requested user or note was not found |
+| `409` | Email is already registered, or a concurrent password update prevented the change |
 | `413` | Request body is too large (JSON body exceeds 102,400 bytes) |
 | `429` | Too many requests; the rate limit has been exceeded |
 | `500` | Internal server error |
@@ -401,12 +499,14 @@ The backend includes the following security measures:
 
 - **Helmet:** Sets HTTP security headers.
 - **CORS:** Restricts cross-origin requests to the configured `CLIENT_URL`.
-- **JWT authentication:** Protects note routes and identifies the authenticated user.
+- **JWT authentication:** Protects note and profile routes and identifies the authenticated user.
 - **Password hashing:** Passwords are hashed using bcryptjs before being stored.
 - **Zod validation:** Validates authentication and note request data.
 - **HTML sanitization:** Uses `sanitize-html` to clean note content before it is stored.
 - **Rate limiting:** Limits repeated requests to authentication and note endpoints.
 - **User-specific note access:** Notes are queried and modified using both the note ID and authenticated user ID.
+- **Password change:** Verifies the current password, requires the new password to be different from the current password, and updates the password only if it has not changed since verification. A concurrent password change returns `409 Conflict`.
+- **Token validity:** Existing JWTs remain valid until they expire after a password change. The default expiration is one day and can be changed using `JWT_EXPIRES_IN`.
 
 ### Rate Limits
 
@@ -415,19 +515,25 @@ The backend includes the following security measures:
 | `/api/auth` | 100 requests | 15 minutes |
 | `/api/notes` | 300 requests | 15 minutes |
 
+The profile endpoints under `/api/auth/me` use the `/api/auth` limit.
+
 ## Logging
 
 The backend uses Pino for structured application logging and `pino-http` for HTTP request logging.
 
-Logs are written as structured JSON to stdout. Application events, including database connections, authentication activity, and note operations, are logged.
+Logs are written as structured JSON to stdout. Application events, including database connections, authentication activity, note operations, profile updates, and password changes, are logged.
+
+The following profile and password events are logged:
+
+- `Profile updated` (info)
+- `Password changed` (info)
+- `Failed password change attempt` (warn)
 
 The `authorization` and `cookie` headers are redacted to prevent sensitive information from appearing in logs.
 
 ## Testing
 
 The backend uses **Mocha**, **Chai**, and **Sinon** for automated testing, with **c8** for code coverage.
-
-**Note:** Backend tests, the `test:coverage` script, and c8 setup are added in PR #9. These commands are not available on this branch until PR #9 is merged or its changes are otherwise available.
 
 Test files are organized into subfolders matching the source folders and use the `*.test.js` naming convention. For example, `test/services/noteService.test.js`.
 
@@ -447,7 +553,7 @@ Run tests with code coverage:
 npm run test:coverage
 ```
 
-**Verified test results (PR #9 branch):** 119 tests. The coverage command displays a text summary in the terminal.
+**Verified test results:** 119 tests. The coverage command displays a text summary in the terminal.
 
 To generate an LCOV coverage report for SonarQube, run:
 

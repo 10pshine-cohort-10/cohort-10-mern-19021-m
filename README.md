@@ -13,6 +13,7 @@ The project uses a React frontend and a Node.js/Express backend with MongoDB for
 - Create, read, update, and delete notes.
 - Rich text editing using Tiptap.
 - Search notes with pagination.
+- User profile page: view account details, update name, change password, and log out.
 - Pino logging for application events.
 - Global error handling.
 - Request validation using Zod.
@@ -141,8 +142,6 @@ http://localhost:5173
 
 Run backend and frontend tests separately from their respective directories.
 
-**Note:** Backend testing and coverage require the changes from PR #9. Frontend testing and coverage require the changes from PR #10. These prerequisites must be merged or otherwise available in the respective branch before running the commands below.
-
 ### Backend Tests
 
 ```powershell
@@ -150,7 +149,7 @@ cd backend
 npm test
 ```
 
-**Verified test results (PR #9 branch):** 119 tests.
+**Verified test results:** 119 tests.
 
 For more backend setup and testing details, see the [Backend README](backend/README.md).
 
@@ -161,7 +160,7 @@ cd frontend
 npm test
 ```
 
-**Verified test results (PR #10 branch):** 90 tests across 13 test suites.
+**Verified test results:** 90 tests across 13 test suites.
 
 For more frontend setup and testing details, see the [Frontend README](frontend/README.md).
 
@@ -233,8 +232,6 @@ Replace the placeholders with your own SonarQube server URL and token.
 
 ### 4. Generate Frontend Coverage
 
-**Prerequisite:** Requires the Jest test setup from PR #10.
-
 Open PowerShell in the project root and navigate to the frontend:
 
 ```powershell
@@ -255,8 +252,6 @@ cd ..
 ```
 
 ### 5. Generate Backend Coverage
-
-**Prerequisite:** Requires the Mocha/Chai test setup from PR #9.
 
 Navigate to the backend directory:
 

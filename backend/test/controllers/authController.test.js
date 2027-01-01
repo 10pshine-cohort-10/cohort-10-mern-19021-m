@@ -71,4 +71,90 @@ describe('authController', () => {
       expect(res.status.called).to.equal(false);
     });
   });
+
+  describe('getMe', () => {
+    it('responds with the service result', async () => {
+      const result = { user: { id: 'user123', name: 'Abdul Maalik' }, notesCount: 3 };
+      const getProfileStub = sinon.stub(authService, 'getProfile').resolves(result);
+      const req = { userId: 'user123' };
+
+      await authController.getMe(req, res, next);
+
+      expect(getProfileStub.calledOnceWithExactly('user123')).to.equal(true);
+      expect(res.json.calledOnceWithExactly(result)).to.equal(true);
+      expect(res.status.called).to.equal(false);
+      expect(next.called).to.equal(false);
+    });
+
+    it('passes service errors to next', async () => {
+      const error = new AppError(404, 'User not found');
+      sinon.stub(authService, 'getProfile').rejects(error);
+      const req = { userId: 'user123' };
+
+      await authController.getMe(req, res, next);
+
+      expect(next.calledOnceWithExactly(error)).to.equal(true);
+      expect(res.json.called).to.equal(false);
+      expect(res.status.called).to.equal(false);
+    });
+  });
+
+  describe('updateMe', () => {
+    it('responds with the service result', async () => {
+      const body = { name: 'Updated Name' };
+      const result = { user: { id: 'user123', name: 'Updated Name' } };
+      const updateProfileStub = sinon.stub(authService, 'updateProfile').resolves(result);
+      const req = { userId: 'user123', body };
+
+      await authController.updateMe(req, res, next);
+
+      expect(updateProfileStub.calledOnceWithExactly('user123', body)).to.equal(true);
+      expect(res.json.calledOnceWithExactly(result)).to.equal(true);
+      expect(res.status.called).to.equal(false);
+      expect(next.called).to.equal(false);
+    });
+
+    it('passes service errors to next', async () => {
+      const error = new AppError(404, 'User not found');
+      sinon.stub(authService, 'updateProfile').rejects(error);
+      const req = { userId: 'user123', body: { name: 'Updated Name' } };
+
+      await authController.updateMe(req, res, next);
+
+      expect(next.calledOnceWithExactly(error)).to.equal(true);
+      expect(res.json.called).to.equal(false);
+      expect(res.status.called).to.equal(false);
+    });
+  });
+
+  describe('changePassword', () => {
+    it('responds with the service result', async () => {
+      const body = { currentPassword: 'oldPassword123', newPassword: 'newPassword123' };
+      const result = { message: 'Password changed successfully' };
+      const changePasswordStub = sinon.stub(authService, 'changePassword').resolves(result);
+      const req = { userId: 'user123', body };
+
+      await authController.changePassword(req, res, next);
+
+      expect(changePasswordStub.calledOnceWithExactly('user123', body)).to.equal(true);
+      expect(res.json.calledOnceWithExactly(result)).to.equal(true);
+      expect(res.status.called).to.equal(false);
+      expect(next.called).to.equal(false);
+    });
+
+    it('passes service errors to next', async () => {
+      const error = new AppError(400, 'Current password is incorrect');
+      sinon.stub(authService, 'changePassword').rejects(error);
+      const req = {
+        userId: 'user123',
+        body: { currentPassword: 'wrongPassword', newPassword: 'newPassword123' },
+      };
+
+      await authController.changePassword(req, res, next);
+
+      expect(next.calledOnceWithExactly(error)).to.equal(true);
+      expect(res.json.called).to.equal(false);
+      expect(res.status.called).to.equal(false);
+    });
+  });
 });

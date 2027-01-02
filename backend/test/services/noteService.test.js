@@ -12,6 +12,7 @@ describe('noteService', () => {
 
   describe('listNotes', () => {
     const buildQuery = (items) => ({
+      collation: sinon.stub().returnsThis(),
       sort: sinon.stub().returnsThis(),
       skip: sinon.stub().returnsThis(),
       limit: sinon.stub().resolves(items),
@@ -87,6 +88,90 @@ describe('noteService', () => {
       await noteService.listNotes('user123', { search: '', page: 1, limit: 10 });
 
       expect(findStub.calledOnceWithExactly({ user: 'user123' })).to.equal(true);
+    });
+
+    it('filters notes from the last 7 days when period is week', async () => {
+      sinon.useFakeTimers(new Date('2027-01-31T00:00:00.000Z'));
+      const query = buildQuery([]);
+      const findStub = sinon.stub(Note, 'find').returns(query);
+      sinon.stub(Note, 'countDocuments').resolves(0);
+
+      await noteService.listNotes('user123', { page: 1, limit: 10, period: 'week' });
+
+      expect(findStub.firstCall.args[0]).to.deep.equal({
+        user: 'user123',
+        updatedAt: { $gte: new Date('2027-01-24T00:00:00.000Z') },
+      });
+    });
+
+    it('filters notes from the last 30 days when period is month', async () => {
+      sinon.useFakeTimers(new Date('2027-01-31T00:00:00.000Z'));
+      const query = buildQuery([]);
+      const findStub = sinon.stub(Note, 'find').returns(query);
+      sinon.stub(Note, 'countDocuments').resolves(0);
+
+      await noteService.listNotes('user123', { page: 1, limit: 10, period: 'month' });
+
+      expect(findStub.firstCall.args[0]).to.deep.equal({
+        user: 'user123',
+        updatedAt: { $gte: new Date('2027-01-01T00:00:00.000Z') },
+      });
+    });
+
+    it('does not apply an updatedAt filter when period is all', async () => {
+      const query = buildQuery([]);
+      const findStub = sinon.stub(Note, 'find').returns(query);
+      sinon.stub(Note, 'countDocuments').resolves(0);
+
+      await noteService.listNotes('user123', { page: 1, limit: 10, period: 'all' });
+
+      expect(findStub.calledOnceWithExactly({ user: 'user123' })).to.equal(true);
+    });
+
+    it('sorts notes by updatedAt and _id in ascending order when sort is oldest', async () => {
+      const query = buildQuery([]);
+      sinon.stub(Note, 'find').returns(query);
+      sinon.stub(Note, 'countDocuments').resolves(0);
+
+      await noteService.listNotes('user123', { page: 1, limit: 10, sort: 'oldest' });
+
+      expect(query.sort.calledOnceWithExactly({ updatedAt: 1, _id: 1 })).to.equal(true);
+      expect(query.collation.called).to.equal(false);
+    });
+
+    it('sorts notes by title with case-insensitive collation when sort is title', async () => {
+      const query = buildQuery([]);
+      sinon.stub(Note, 'find').returns(query);
+      sinon.stub(Note, 'countDocuments').resolves(0);
+
+      await noteService.listNotes('user123', { page: 1, limit: 10, sort: 'title' });
+
+      expect(query.sort.calledOnceWithExactly({ title: 1, _id: 1 })).to.equal(true);
+      expect(query.collation.calledOnceWithExactly({ locale: 'en', strength: 2 })).to.equal(true);
+    });
+
+    it('applies search and period filters to find and countDocuments', async () => {
+      sinon.useFakeTimers(new Date('2027-01-31T00:00:00.000Z'));
+      const query = buildQuery([]);
+      const findStub = sinon.stub(Note, 'find').returns(query);
+      const countStub = sinon.stub(Note, 'countDocuments').resolves(0);
+
+      await noteService.listNotes('user123', {
+        search: 'hello',
+        page: 1,
+        limit: 10,
+        period: 'week',
+      });
+
+      expect(findStub.firstCall.args[0]).to.deep.include({
+        user: 'user123',
+        updatedAt: { $gte: new Date('2027-01-24T00:00:00.000Z') },
+      });
+      expect(findStub.firstCall.args[0].$or).to.deep.equal([
+        { title: { $regex: 'hello', $options: 'i' } },
+        { content: { $regex: 'hello', $options: 'i' } },
+      ]);
+      expect(countStub.calledOnceWithExactly(findStub.firstCall.args[0])).to.equal(true);
     });
   });
 

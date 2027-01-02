@@ -28,16 +28,32 @@ const cleanContent = (input) =>
  * @param {string} userId
  * @param {ListNotesQuery} query
  */
-exports.listNotes = async (userId, { search, page, limit }) => {
+exports.listNotes = async (userId, { search, page, limit, sort = 'newest', period = 'all' }) => {
   const filter = { user: userId };
   if (search) {
     const pattern = { $regex: escapeRegex(search), $options: 'i' };
     filter.$or = [{ title: pattern }, { content: pattern }];
   }
 
+  if (period !== 'all') {
+    const days = period === 'week' ? 7 : 30;
+    filter.updatedAt = { $gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000) };
+  }
+
+  const sortOptions = {
+    newest: { updatedAt: -1, _id: -1 },
+    oldest: { updatedAt: 1, _id: 1 },
+    title: { title: 1, _id: 1 },
+  };
+
+  let query = Note.find(filter);
+  if (sort === 'title') {
+    query = query.collation({ locale: 'en', strength: 2 });
+  }
+
   const [items, total] = await Promise.all([
-    Note.find(filter)
-      .sort({ updatedAt: -1, _id: -1 })
+    query
+      .sort(sortOptions[sort])
       .skip((page - 1) * limit)
       .limit(limit),
     Note.countDocuments(filter),

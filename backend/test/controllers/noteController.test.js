@@ -31,9 +31,33 @@ describe('noteController', () => {
       expect(res.json.calledOnceWithExactly(result)).to.equal(true);
     });
 
+    it('passes sort and period values to the service', async () => {
+      const result = { items: [], page: 1, limit: 20, total: 0, totalPages: 0 };
+      const listStub = sinon.stub(noteService, 'listNotes').resolves(result);
+      const req = { userId: 'user123', query: { sort: 'title', period: 'week' } };
+
+      await noteController.list(req, res, next);
+
+      expect(listStub.calledOnce).to.equal(true);
+      expect(listStub.firstCall.args[1]).to.include({ sort: 'title', period: 'week' });
+      expect(res.json.calledOnceWithExactly(result)).to.equal(true);
+    });
+
     it('passes a 400 AppError to next for an invalid query', async () => {
       const listStub = sinon.stub(noteService, 'listNotes');
       const req = { userId: 'user123', query: { page: '0' } };
+
+      await noteController.list(req, res, next);
+
+      expect(next.calledOnce).to.equal(true);
+      expect(next.firstCall.args[0]).to.be.instanceOf(AppError);
+      expect(next.firstCall.args[0].status).to.equal(400);
+      expect(listStub.called).to.equal(false);
+    });
+
+    it('rejects an invalid sort value before calling the service', async () => {
+      const listStub = sinon.stub(noteService, 'listNotes');
+      const req = { userId: 'user123', query: { sort: 'random' } };
 
       await noteController.list(req, res, next);
 

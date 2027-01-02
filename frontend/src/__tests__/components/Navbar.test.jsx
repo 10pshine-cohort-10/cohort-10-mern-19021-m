@@ -53,4 +53,15 @@ describe('Navbar', () => {
         expect(logout).toHaveBeenCalledTimes(1);
         expect(screen.getByText('Login page')).toBeInTheDocument();
     });
+
+    it('links the authenticated user name to the profile page', () => {
+        renderNavbar({
+            user: { name: 'Ali' },
+            logout: jest.fn(),
+        });
+
+        expect(
+            screen.getByRole('link', { name: 'Ali' })
+        ).toHaveAttribute('href', '/profile');
+    });
 });

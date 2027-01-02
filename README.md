@@ -12,7 +12,7 @@ The project uses a React frontend and a Node.js/Express backend with MongoDB for
 - User signup and login using JWT authentication.
 - Create, read, update, and delete notes.
 - Rich text editing using Tiptap.
-- Search notes with pagination.
+- Search notes with pagination, sort them by newest, oldest or title, and filter them by last updated date (past 7 or 30 days).
 - User profile page: view account details, update name, change password, and log out.
 - Pino logging for application events.
 - Global error handling.
@@ -149,7 +149,7 @@ cd backend
 npm test
 ```
 
-**Verified test results:** 119 tests.
+**Verified test results:** 163 tests.
 
 For more backend setup and testing details, see the [Backend README](backend/README.md).
 
@@ -160,7 +160,7 @@ cd frontend
 npm test
 ```
 
-**Verified test results:** 90 tests across 13 test suites.
+**Verified test results:** 120 tests across 14 test suites.
 
 For more frontend setup and testing details, see the [Frontend README](frontend/README.md).
 

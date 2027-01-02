@@ -76,6 +76,33 @@ describe('noteValidator', () => {
       expect(result.data.limit).to.equal(20);
     });
 
+    it('applies default sort and period', () => {
+      const result = listQuerySchema.safeParse({});
+      expect(result.success).to.equal(true);
+      expect(result.data.sort).to.equal('newest');
+      expect(result.data.period).to.equal('all');
+    });
+
+    it('accepts oldest and title sort values', () => {
+      expect(listQuerySchema.safeParse({ sort: 'oldest' }).success).to.equal(true);
+      expect(listQuerySchema.safeParse({ sort: 'title' }).success).to.equal(true);
+    });
+
+    it('rejects an invalid sort value', () => {
+      const result = listQuerySchema.safeParse({ sort: 'random' });
+      expect(result.success).to.equal(false);
+    });
+
+    it('accepts week and month period values', () => {
+      expect(listQuerySchema.safeParse({ period: 'week' }).success).to.equal(true);
+      expect(listQuerySchema.safeParse({ period: 'month' }).success).to.equal(true);
+    });
+
+    it('rejects an invalid period value', () => {
+      const result = listQuerySchema.safeParse({ period: 'year' });
+      expect(result.success).to.equal(false);
+    });
+
     it('converts page from string to number', () => {
       const result = listQuerySchema.safeParse({ page: '2' });
       expect(result.success).to.equal(true);

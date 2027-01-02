@@ -392,13 +392,17 @@ GET /api/notes
 Authorization: Bearer <token>
 ```
 
-The notes endpoint supports pagination and searching.
+The notes endpoint supports pagination, searching, sorting and date filtering.
 
 | Query parameter | Description | Default | Limit |
 | --- | --- | --- | --- |
 | `search` | Searches note titles and content | Not set | 100 characters |
 | `page` | Page number | `1` | Minimum `1` |
 | `limit` | Number of notes per page | `20` | Maximum `50` |
+| `sort` | Sort order: `newest` or `oldest` (by `updatedAt`), or `title` (A–Z, case-insensitive) | `newest` | One of the listed values |
+| `period` | Only notes updated within the period: `week` (last 7 days) or `month` (last 30 days). `all` applies no date filter | `all` | One of the listed values |
+
+Invalid query parameter values, such as an unsupported `sort` or `period`, return `400 Bad Request`.
 
 Example:
 
@@ -406,7 +410,11 @@ Example:
 GET /api/notes?search=project&page=1&limit=20
 ```
 
-Search is case-insensitive and checks both the title and content. Results are ordered by `updatedAt`, with the most recently updated notes first.
+```http
+GET /api/notes?search=project&sort=title&period=week&page=1&limit=20
+```
+
+Search is case-insensitive and checks both the title and content. By default (`newest`), results are ordered by `updatedAt`, with the most recently updated notes first. The `oldest` option orders notes by `updatedAt`, with the oldest updated notes first, while `title` sorts notes alphabetically from A to Z. The `search` and `period` parameters can be used together.
 
 Response format:
 
@@ -553,7 +561,7 @@ Run tests with code coverage:
 npm run test:coverage
 ```
 
-**Verified test results:** 119 tests. The coverage command displays a text summary in the terminal.
+**Verified test results:** 163 tests. The coverage command displays a text summary in the terminal.
 
 To generate an LCOV coverage report for SonarQube, run:
 

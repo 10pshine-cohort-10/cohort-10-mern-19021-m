@@ -5,7 +5,7 @@ import { AuthProvider } from '../../context/AuthProvider';
 import { useAuth } from '../../hooks/useAuth';
 
 function Consumer() {
-    const { user, token, login, logout } = useAuth();
+    const { user, token, login, logout, updateUser } = useAuth();
 
     return (
         <div>
@@ -21,6 +21,13 @@ function Consumer() {
 
             <button type="button" onClick={logout}>
                 Logout
+            </button>
+
+            <button
+                type="button"
+                onClick={() => updateUser({ name: 'Sara' })}
+            >
+                Update user
             </button>
         </div>
     );
@@ -157,5 +164,47 @@ describe('AuthProvider', () => {
         expect(screen.getByText('Token: none')).toBeInTheDocument();
 
         expect(consoleSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('updates the user and localStorage without changing the token', async () => {
+        const actor = userEvent.setup();
+
+        localStorage.setItem('token', 'abc');
+        localStorage.setItem('user', JSON.stringify({ name: 'Ali' }));
+
+        renderProvider();
+
+        await actor.click(
+            screen.getByRole('button', { name: 'Update user' })
+        );
+
+        expect(screen.getByText('User: Sara')).toBeInTheDocument();
+        expect(screen.getByText('Token: abc')).toBeInTheDocument();
+
+        expect(JSON.parse(localStorage.getItem('user'))).toEqual({
+            name: 'Sara',
+        });
+        expect(localStorage.getItem('token')).toBe('abc');
+    });
+
+    it('updates the user state when localStorage update fails', async () => {
+        const actor = userEvent.setup();
+
+        renderProvider();
+
+        const consoleSpy = jest
+            .spyOn(console, 'error')
+            .mockImplementation(() => {});
+
+        jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('Storage update failed');
+        });
+
+        await actor.click(
+            screen.getByRole('button', { name: 'Update user' })
+        );
+
+        expect(screen.getByText('User: Sara')).toBeInTheDocument();
+        expect(consoleSpy).toHaveBeenCalledTimes(1);
     });
 });

@@ -27,6 +27,8 @@ This is the React frontend for the Notes App. It connects with the backend API t
 - Dashboard for displaying user notes
 - Notes listing with pagination
 - Debounced search by note title and content
+- Sort notes by newest, oldest or title
+- Filter notes by last updated date (past 7 or 30 days) with a "Clear filters" option
 - Create new notes
 - Edit existing notes
 - Delete notes with confirmation
@@ -135,7 +137,7 @@ The test suite includes:
 - API tests: `authApi`, `client` and `notesApi`
 - Component tests: `Navbar`, `NoteCard`, `ProtectedRoute` and `RichTextEditor`
 - Context tests: `AuthProvider`
-- Page tests: `Dashboard`, `Login`, `NoteEditor` and `Signup`
+- Page tests: `Dashboard`, `Login`, `NoteEditor`, `Profile` and `Signup`
 - Utility tests: `htmlToText`
 
 To run the tests:
@@ -147,8 +149,8 @@ The API requests are mocked in the tests, so a running backend server is not req
 
 **Verified test results:**
 
-- 13 test suites
-- 90 tests passed
+- 14 test suites
+- 120 tests passed
 
 Coverage reports are generated in the `frontend/coverage/` directory.
 

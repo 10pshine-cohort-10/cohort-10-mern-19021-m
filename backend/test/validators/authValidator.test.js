@@ -1,5 +1,5 @@
 const { expect } = require('chai');
-const { signupSchema, loginSchema } = require('../../validators/authValidator');
+const { signupSchema, loginSchema, updateProfileSchema, changePasswordSchema } = require('../../validators/authValidator');
 
 describe('authValidator', () => {
   describe('signupSchema', () => {
@@ -103,6 +103,103 @@ describe('authValidator', () => {
       const result = loginSchema.safeParse({ ...validInput, email: '  MAALIK@Example.COM ' });
       expect(result.success).to.equal(true);
       expect(result.data.email).to.equal('maalik@example.com');
+    });
+  });
+
+  describe('updateProfileSchema', () => {
+    it('accepts a valid name', () => {
+      const result = updateProfileSchema.safeParse({ name: 'Abdul Maalik' });
+      expect(result.success).to.equal(true);
+    });
+
+    it('trims whitespace around the name', () => {
+      const result = updateProfileSchema.safeParse({ name: '  Abdul  ' });
+      expect(result.success).to.equal(true);
+      expect(result.data.name).to.equal('Abdul');
+    });
+
+    it('rejects a name shorter than 2 characters', () => {
+      const result = updateProfileSchema.safeParse({ name: 'A' });
+      expect(result.success).to.equal(false);
+    });
+
+    it('rejects a name longer than 50 characters', () => {
+      const result = updateProfileSchema.safeParse({ name: 'a'.repeat(51) });
+      expect(result.success).to.equal(false);
+    });
+
+    it('rejects a name containing only spaces', () => {
+      const result = updateProfileSchema.safeParse({ name: '   ' });
+      expect(result.success).to.equal(false);
+    });
+
+    it('rejects a missing name', () => {
+      const result = updateProfileSchema.safeParse({});
+      expect(result.success).to.equal(false);
+    });
+
+    it('ignores extra fields such as email', () => {
+      const result = updateProfileSchema.safeParse({ name: 'Abdul', email: 'x@y.com' });
+      expect(result.success).to.equal(true);
+      expect(result.data).to.deep.equal({ name: 'Abdul' });
+    });
+  });
+
+  describe('changePasswordSchema', () => {
+    const validInput = {
+      currentPassword: 'oldPassword123',
+      newPassword: 'newPassword123',
+    };
+
+    it('accepts valid input', () => {
+      const result = changePasswordSchema.safeParse(validInput);
+      expect(result.success).to.equal(true);
+    });
+
+    it('rejects an empty current password', () => {
+      const result = changePasswordSchema.safeParse({ ...validInput, currentPassword: '' });
+      expect(result.success).to.equal(false);
+    });
+
+    it('rejects a new password shorter than 8 characters', () => {
+      const result = changePasswordSchema.safeParse({ ...validInput, newPassword: '1234567' });
+      expect(result.success).to.equal(false);
+    });
+
+    it('accepts a new password with exactly 8 characters', () => {
+      const result = changePasswordSchema.safeParse({ ...validInput, newPassword: '12345678' });
+      expect(result.success).to.equal(true);
+    });
+
+    it('accepts a new password with exactly 72 characters', () => {
+      const result = changePasswordSchema.safeParse({ ...validInput, newPassword: 'a'.repeat(72) });
+      expect(result.success).to.equal(true);
+    });
+
+    it('rejects a new password with 73 characters', () => {
+      const result = changePasswordSchema.safeParse({ ...validInput, newPassword: 'a'.repeat(73) });
+      expect(result.success).to.equal(false);
+    });
+
+    it('rejects a new password containing 19 emoji', () => {
+      const result = changePasswordSchema.safeParse({
+        ...validInput,
+        newPassword: '\u{1F600}'.repeat(19),
+      });
+      expect(result.success).to.equal(false);
+      expect(result.error.issues[0].message).to.include('72 bytes');
+    });
+
+    it('rejects a missing current password', () => {
+      const { newPassword } = validInput;
+      const result = changePasswordSchema.safeParse({ newPassword });
+      expect(result.success).to.equal(false);
+    });
+
+    it('rejects a missing new password', () => {
+      const { currentPassword } = validInput;
+      const result = changePasswordSchema.safeParse({ currentPassword });
+      expect(result.success).to.equal(false);
     });
   });
 });

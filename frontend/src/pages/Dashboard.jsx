@@ -38,12 +38,14 @@ function Dashboard() {
 
     useEffect(() => {
         const timer = setTimeout(() => {
-            setDebouncedSearch(search.trim());
+            const next = search.trim();
+            if (next === debouncedSearch) return;
+            setDebouncedSearch(next);
             setPage(1);
         }, 400);
 
         return () => clearTimeout(timer);
-    }, [search]);
+    }, [search, debouncedSearch]);
 
     useEffect(() => {
         const controller = new AbortController();

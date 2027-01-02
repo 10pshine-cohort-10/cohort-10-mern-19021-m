@@ -365,15 +365,23 @@ describe('Dashboard', () => {
     });
 
     it('resets to the first page when the sort option changes', async () => {
+        jest.useFakeTimers();
+
         getNotes.mockResolvedValue(
             page([note], { total: 25, totalPages: 3 })
         );
 
-        const actor = userEvent.setup();
+        const actor = userEvent.setup({
+            advanceTimers: jest.advanceTimersByTime,
+        });
 
         renderDashboard();
 
         expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+
+        await act(async () => {
+            jest.advanceTimersByTime(400);
+        });
 
         await actor.click(screen.getByRole('button', { name: 'Next' }));
 
@@ -448,5 +456,31 @@ describe('Dashboard', () => {
         expect(
             screen.queryByRole('button', { name: 'Clear filters' })
         ).toBeNull();
+    });
+
+    it('does not reset the page when the search value has not changed', async () => {
+        jest.useFakeTimers();
+
+        getNotes.mockResolvedValue(
+            page([note], { total: 25, totalPages: 3 })
+        );
+
+        const actor = userEvent.setup({
+            advanceTimers: jest.advanceTimersByTime,
+        });
+
+        renderDashboard();
+
+        expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+
+        await actor.click(screen.getByRole('button', { name: 'Next' }));
+
+        expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument();
+
+        await act(async () => {
+            jest.advanceTimersByTime(400);
+        });
+
+        expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
     });
 });

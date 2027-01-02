@@ -160,7 +160,7 @@ cd frontend
 npm test
 ```
 
-**Verified test results:** 119 tests across 14 test suites.
+**Verified test results:** 120 tests across 14 test suites.
 
 For more frontend setup and testing details, see the [Frontend README](frontend/README.md).
 

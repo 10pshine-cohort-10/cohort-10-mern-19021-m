@@ -150,7 +150,7 @@ The API requests are mocked in the tests, so a running backend server is not req
 **Verified test results:**
 
 - 14 test suites
-- 119 tests passed
+- 120 tests passed
 
 Coverage reports are generated in the `frontend/coverage/` directory.
 

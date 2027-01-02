@@ -7,6 +7,18 @@ import { useAuth } from '../hooks/useAuth';
 
 const LIMIT = 10;
 
+const SORT_OPTIONS = [
+    { value: 'newest', label: 'Newest first' },
+    { value: 'oldest', label: 'Oldest first' },
+    { value: 'title', label: 'Title (A–Z)' },
+];
+
+const PERIOD_OPTIONS = [
+    { value: 'all', label: 'Any time' },
+    { value: 'week', label: 'Past 7 days' },
+    { value: 'month', label: 'Past 30 days' },
+];
+
 function Dashboard() {
     const { logout } = useAuth();
 
@@ -15,6 +27,8 @@ function Dashboard() {
     const [error, setError] = useState('');
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [sort, setSort] = useState('newest');
+    const [period, setPeriod] = useState('all');
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [reloadKey, setReloadKey] = useState(0);
@@ -44,6 +58,8 @@ function Dashboard() {
                 const data = await getNotes(
                     {
                         search: debouncedSearch || undefined,
+                        sort,
+                        period,
                         page,
                         limit: LIMIT,
                     },
@@ -85,13 +101,15 @@ function Dashboard() {
         void loadNotes();
 
         return () => controller.abort();
-    }, [debouncedSearch, page, reloadKey]);
+    }, [debouncedSearch, sort, period, page, reloadKey]);
 
     useEffect(() => {
         if (sessionExpired) {
             logout();
         }
     }, [sessionExpired, logout]);
+
+    const hasFilters = debouncedSearch !== '' || period !== 'all';
 
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this note?')) {
@@ -124,6 +142,26 @@ function Dashboard() {
         setDeleteError('');
     };
 
+    const handleSortChange = (e) => {
+        setSort(e.target.value);
+        setPage(1);
+        setDeleteError('');
+    };
+
+    const handlePeriodChange = (e) => {
+        setPeriod(e.target.value);
+        setPage(1);
+        setDeleteError('');
+    };
+
+    const handleClearFilters = () => {
+        setSearch('');
+        setDebouncedSearch('');
+        setPeriod('all');
+        setPage(1);
+        setDeleteError('');
+    };
+
     const handlePageChange = (newPage) => {
         setDeleteError('');
         setPage(newPage);
@@ -146,14 +184,46 @@ function Dashboard() {
                 </header>
 
                 <section aria-label="Your notes">
-                    <input
-                        type="search"
-                        value={search}
-                        onChange={handleSearchChange}
-                        placeholder="Search notes..."
-                        aria-label="Search notes"
-                        maxLength={100}
-                    />
+                    <div className="notes-toolbar">
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={handleSearchChange}
+                            placeholder="Search notes..."
+                            aria-label="Search notes"
+                            maxLength={100}
+                        />
+
+                        <div className="toolbar-field">
+                            <label htmlFor="sort-select">Sort by</label>
+                            <select
+                                id="sort-select"
+                                value={sort}
+                                onChange={handleSortChange}
+                            >
+                                {SORT_OPTIONS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="toolbar-field">
+                            <label htmlFor="period-select">Updated</label>
+                            <select
+                                id="period-select"
+                                value={period}
+                                onChange={handlePeriodChange}
+                            >
+                                {PERIOD_OPTIONS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
 
                     {loading ? (
                         <p>Loading notes...</p>
@@ -170,20 +240,32 @@ function Dashboard() {
                                 Retry
                             </button>
                         </>
-                    ) : (           
+                    ) : (
                         <>
                             {deleteError && (
                                 <p role="alert">{deleteError}</p>
                             )}
                             
                             {notes.length === 0 ? (
-                                <p>
-                                    {debouncedSearch
-                                        ? 'No notes found'
-                                        : 'No notes yet'}
-                                </p>
+                                <>
+                                    <p>
+                                        {hasFilters
+                                            ? 'No notes found'
+                                            : 'No notes yet'}
+                                    </p>
+
+                                    {hasFilters && (
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
+                                            onClick={handleClearFilters}
+                                        >
+                                            Clear filters
+                                        </button>
+                                    )}
+                                </>
                             ) : (
-                                <>                 
+                                <>                
                                     <div className="notes-grid">
                                         {notes.map((note) => (
                                             <NoteCard
@@ -228,7 +310,7 @@ function Dashboard() {
                 </section>
             </main>     
         </>
-    );
- }
- 
- export default Dashboard;
+    );  
+}
+
+export default Dashboard;

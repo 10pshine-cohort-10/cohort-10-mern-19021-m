@@ -71,7 +71,7 @@ describe('Dashboard', () => {
         ).toHaveAttribute('href', '/notes/new');
 
         expect(getNotes).toHaveBeenCalledWith(
-            { search: undefined, page: 1, limit: 10 },
+            { search: undefined, sort: 'newest', period: 'all', page: 1, limit: 10 },
             expect.any(AbortSignal)
         );
     });
@@ -151,7 +151,7 @@ describe('Dashboard', () => {
         expect(await screen.findByText('No notes found')).toBeInTheDocument();
 
         expect(getNotes).toHaveBeenLastCalledWith(
-            { search: 'milk', page: 1, limit: 10 },
+            { search: 'milk', sort: 'newest', period: 'all', page: 1, limit: 10 },
             expect.any(AbortSignal)
         );
     });
@@ -176,7 +176,7 @@ describe('Dashboard', () => {
         expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument();
 
         expect(getNotes).toHaveBeenLastCalledWith(
-            { search: undefined, page: 2, limit: 10 },
+            { search: undefined, sort: 'newest', period: 'all', page: 2, limit: 10 },
             expect.any(AbortSignal)
         );
     });
@@ -206,7 +206,7 @@ describe('Dashboard', () => {
         expect(await screen.findByText('Page 1 of 1')).toBeInTheDocument();
 
         expect(getNotes).toHaveBeenLastCalledWith(
-            { search: undefined, page: 1, limit: 10 },
+            { search: undefined, sort: 'newest', period: 'all', page: 1, limit: 10 },
             expect.any(AbortSignal)
         );
     });
@@ -306,5 +306,147 @@ describe('Dashboard', () => {
         await waitFor(() => {
             expect(logout).toHaveBeenCalledTimes(1);
         });
+    });
+
+    it('loads notes with the selected sort option', async () => {
+        getNotes.mockResolvedValue(page([note]));
+
+        const actor = userEvent.setup();
+
+        renderDashboard();
+
+        await screen.findByRole('link', { name: 'Shopping list' });
+
+        await actor.selectOptions(
+            screen.getByLabelText('Sort by'),
+            'oldest'
+        );
+
+        await waitFor(() => {
+            expect(getNotes).toHaveBeenLastCalledWith(
+                {
+                    search: undefined,
+                    sort: 'oldest',
+                    period: 'all',
+                    page: 1,
+                    limit: 10,
+                },
+                expect.any(AbortSignal)
+            );
+        });
+    });
+
+    it('loads notes with the selected period filter', async () => {
+        getNotes.mockResolvedValue(page([note]));
+
+        const actor = userEvent.setup();
+
+        renderDashboard();
+
+        await screen.findByRole('link', { name: 'Shopping list' });
+
+        await actor.selectOptions(
+            screen.getByLabelText('Updated'),
+            'week'
+        );
+
+        await waitFor(() => {
+            expect(getNotes).toHaveBeenLastCalledWith(
+                {
+                    search: undefined,
+                    sort: 'newest',
+                    period: 'week',
+                    page: 1,
+                    limit: 10,
+                },
+                expect.any(AbortSignal)
+            );
+        });
+    });
+
+    it('resets to the first page when the sort option changes', async () => {
+        getNotes.mockResolvedValue(
+            page([note], { total: 25, totalPages: 3 })
+        );
+
+        const actor = userEvent.setup();
+
+        renderDashboard();
+
+        expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+
+        await actor.click(screen.getByRole('button', { name: 'Next' }));
+
+        expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument();
+
+        await actor.selectOptions(
+            screen.getByLabelText('Sort by'),
+            'oldest'
+        );
+
+        await waitFor(() => {
+            expect(getNotes).toHaveBeenLastCalledWith(
+                {
+                    search: undefined,
+                    sort: 'oldest',
+                    period: 'all',
+                    page: 1,
+                    limit: 10,
+                },
+                expect.any(AbortSignal)
+            );
+        });
+    });
+
+    it('displays and clears period filters when no notes are found', async () => {
+        getNotes.mockResolvedValue(page([]));
+
+        const actor = userEvent.setup();
+
+        renderDashboard();
+
+        await screen.findByText('No notes yet');
+
+        await actor.selectOptions(
+            screen.getByLabelText('Updated'),
+            'week'
+        );
+
+        expect(await screen.findByText('No notes found')).toBeInTheDocument();
+
+        const clearButton = screen.getByRole('button', {
+            name: 'Clear filters',
+        });
+
+        expect(clearButton).toBeInTheDocument();
+
+        await actor.click(clearButton);
+
+        await waitFor(() => {
+            expect(getNotes).toHaveBeenLastCalledWith(
+                {
+                    search: undefined,
+                    sort: 'newest',
+                    period: 'all',
+                    page: 1,
+                    limit: 10,
+                },
+                expect.any(AbortSignal)
+            );
+        });
+
+        expect(screen.getByLabelText('Updated')).toHaveValue('all');
+    });
+
+    it('does not display Clear filters in the default state', async () => {
+        getNotes.mockResolvedValue(page([]));
+
+        renderDashboard();
+
+        await screen.findByText('No notes yet');
+
+        expect(
+            screen.queryByRole('button', { name: 'Clear filters' })
+        ).toBeNull();
     });
 });

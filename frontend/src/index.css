@@ -265,6 +265,46 @@ input::placeholder {
     align-self: flex-start;
 }
 
+.notes-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+.notes-toolbar input[type="search"] {
+    flex: 1 1 240px;
+    max-width: none;
+}
+
+.toolbar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.toolbar-field label {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-bottom: 0;
+}
+
+.toolbar-field select {
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.toolbar-field select:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+}
+
 .notes-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -663,6 +703,15 @@ input::placeholder {
 
   .form-actions button {
     width: 100%;
+  }
+
+  .toolbar-field {
+    flex: 1 1 140px;
+  }
+
+  .toolbar-field select {
+    width: 100%;
+    min-width: 0;
   }
 }
 
